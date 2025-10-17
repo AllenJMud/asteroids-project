@@ -12,12 +12,14 @@ Screen height: {SCREEN_HEIGHT}""")
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     clock = pygame.time.Clock()
    
+    shots_group = pygame.sprite.Group()
     asteroids_group = pygame.sprite.Group()
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
     Player.containers = (updatable, drawable)
     Asteroid.containers = (asteroids_group, updatable, drawable)
     AsteroidField.containers = (updatable)
+    Shot.containers = (shots_group, updatable, drawable)
     player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
     asteroid_field = AsteroidField()
     dt = 0
@@ -28,6 +30,15 @@ Screen height: {SCREEN_HEIGHT}""")
             if event.type == pygame.QUIT:
                 return
         updatable.update(dt)
+        for obj in asteroids_group:
+            if player.check_collisions(obj):
+                print("Game over!")
+                return
+        for asteroid in asteroids_group:
+            for each_shot in shots_group:
+                if asteroid.check_collisions(each_shot):
+                    asteroid.split()
+                    each_shot.kill()
         screen.fill(black)
         for obj in drawable:
             obj.draw(screen)
